@@ -303,8 +303,14 @@
   <div id="view-notes" class="hidden">
     <div class="header-label">Trap Notes</div>
     <div class="header-title" style="font-size:18px">引っかけノート</div>
-    <div class="header-sub">間違えやすいポイントの1行メモ。解く前に眺めて思い出す用。</div>
+    <div class="header-sub">模試・単元復習で間違えた問題からは自動で貯まります。解く前に眺めて思い出す用。</div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:12px;font-weight:900;color:#9a8f7d;letter-spacing:1px;margin-bottom:8px">間違えた問題から（自動）</div>
+      <div id="auto-notes"></div>
+      <div style="font-size:11px;color:#B0A58F;margin-top:8px">同じ問題に正解すると自動で外れます。</div>
+    </div>
     <div class="card">
+      <div style="font-size:12px;font-weight:900;color:#9a8f7d;letter-spacing:1px;margin-bottom:8px">手書きメモ</div>
       <div id="notes-list"></div>
       <div class="note-add">
         <input type="text" id="note-input" placeholder="引っかけポイントを1行で追加">
@@ -3024,6 +3030,39 @@ multi-catch で並べられるのは、継承関係のない例外型同士。Nu
 ];
 
 const ALL_QUESTIONS = [...QUESTIONS, ...QUESTIONS2, ...QUESTIONS3];
+
+/* ---------- 問題ID・引っかけ抽出・ per-question記録（間違えた問題からノートを自動生成する用） ---------- */
+[["S1", QUESTIONS], ["S2", QUESTIONS2], ["S3", QUESTIONS3], ["P", QUESTIONS_PACE]].forEach(([pfx, arr]) => arr.forEach((q, i) => { q.qid = pfx + "-" + (i + 1); }));
+const QBYID = {};
+ALL_QUESTIONS.concat(QUESTIONS_PACE).forEach(q => { QBYID[q.qid] = q; });
+function trapLine(q) {
+  const lines = (q.expl || "").split("\n").map(x => x.trim()).filter(Boolean);
+  const traps = lines.filter(x => x.includes("引っかけ"));
+  let t = "";
+  if (traps.length) t = traps[traps.length - 1];
+  else {
+    const body = lines.filter(x => !x.startsWith("正解"));
+    t = body.length ? body[0] : "";
+  }
+  t = t.replace(/^・\s*/, "").replace(/^[\-\*]\s*/, "");
+  return t.length > 110 ? t.slice(0, 110) + "…" : t;
+}
+function recordQResults(items) {
+  try {
+    const store = loadStore();
+    if (!store.qres || typeof store.qres !== "object") store.qres = {};
+    const d = new Date();
+    const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    items.forEach(it => {
+      if (!it.q || !it.q.qid) return;
+      const r = store.qres[it.q.qid] || { wrong: 0, right: 0, last: 1, date: "" };
+      if (isCorrect(it)) { r.right++; r.last = 1; } else { r.wrong++; r.last = 0; }
+      r.date = ds;
+      store.qres[it.q.qid] = r;
+    });
+    saveStore(store);
+  } catch {}
+}
 const CATS = [...new Set(ALL_QUESTIONS.map(q=>q.cat))];
 const HKEY = "java-silver-mock-v1";
 const LETTERS = ["A","B","C","D","E"];
@@ -3058,7 +3097,8 @@ function loadStore() {
       unitStats: raw.unitStats || {},
       season: raw.season,
       pastSeasons: raw.pastSeasons,
-      notes: raw.notes
+      notes: raw.notes,
+      qres: raw.qres
     };
   } catch {}
   // シーズン移行：season未定義の旧データは、既存の記録をシーズン1としてアーカイブし、シーズン2を空で開始する
@@ -3071,6 +3111,7 @@ function loadStore() {
   }
   if (!Array.isArray(store.pastSeasons)) store.pastSeasons = [];
   if (!Array.isArray(store.notes)) store.notes = DEFAULT_NOTES.map(n => ({ ...n }));
+  if (!store.qres || typeof store.qres !== "object") store.qres = {};
   return store;
 }
 function saveStore(store) {
@@ -3111,7 +3152,19 @@ function renderSeasonUI() {
 /* ---------- 引っかけノート ---------- */
 function openNotes() { renderNotes(); showView("notes"); }
 function renderNotes() {
-  const notes = loadStore().notes || [];
+  const store0 = loadStore();
+  const autoEl = document.getElementById("auto-notes");
+  if (autoEl) {
+    const qres = store0.qres || {};
+    const missed = Object.entries(qres)
+      .filter(([id, r]) => r.last === 0 && QBYID[id])
+      .map(([id, r]) => ({ id, r, q: QBYID[id] }))
+      .sort((a, b) => b.r.wrong - a.r.wrong || (a.r.date < b.r.date ? 1 : -1));
+    autoEl.innerHTML = missed.length ? missed.map(({ r, q }) =>
+      `<div class="note-row"><div><div class="note-date">${esc(q.cat)} ・ ×${r.wrong}回 ・ 最後に間違えた日 ${esc(r.date)}</div><div class="note-text">${esc(trapLine(q))}</div></div></div>`
+    ).join("") : '<div style="font-size:12px;color:#B0A58F">いま引っかかっている問題はありません</div>';
+  }
+  const notes = store0.notes || [];
   const el = document.getElementById("notes-list");
   el.innerHTML = notes.length ? notes.map((n, i) =>
     `<div class="note-row"><div><div class="note-date">${esc(n.date)}</div><div class="note-text">${esc(n.text)}</div></div><button class="note-del" onclick="deleteNote(${i})">削除</button></div>`
@@ -3442,6 +3495,7 @@ function grade() {
     store.history = store.history.slice(-50);
     saveStore(store);
   } catch {}
+  recordQResults(ex.items);
 
   showView("result");
 }
@@ -3568,6 +3622,7 @@ function finishUnit() {
   st.done += n; st.ok += ok;
   store.unitStats[ex.unitId] = st;
   saveStore(store);
+  recordQResults(done);
   showView("unit-result");
 }
 
