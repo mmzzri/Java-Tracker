@@ -3047,6 +3047,27 @@ function trapLine(q) {
   t = t.replace(/^・\s*/, "").replace(/^[\-\*]\s*/, "");
   return t.length > 110 ? t.slice(0, 110) + "…" : t;
 }
+const SR_DAYS = [1, 3, 7, 14, 30];
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function addDaysStr(ds, n) {
+  const d = new Date(ds + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function dueQuestions() {
+  const store = loadStore();
+  const qres = store.qres || {};
+  const today = todayStr();
+  return Object.entries(qres)
+    .filter(([id, r]) => r.wrong > 0 && QBYID[id])
+    .map(([id, r]) => ({ q: QBYID[id], due: r.due || addDaysStr(r.date || today, 1) }))
+    .filter(x => x.due <= today)
+    .sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0)
+    .map(x => x.q);
+}
 function recordQResults(items) {
   try {
     const store = loadStore();
@@ -3055,8 +3076,13 @@ function recordQResults(items) {
     const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     items.forEach(it => {
       if (!it.q || !it.q.qid) return;
-      const r = store.qres[it.q.qid] || { wrong: 0, right: 0, last: 1, date: "" };
-      if (isCorrect(it)) { r.right++; r.last = 1; } else { r.wrong++; r.last = 0; }
+      const r = store.qres[it.q.qid] || { wrong: 0, right: 0, last: 1, date: "", level: 0, due: "" };
+      if (isCorrect(it)) {
+        r.right++; r.last = 1;
+        if (r.wrong > 0) { r.level = Math.min((r.level || 0) + 1, SR_DAYS.length - 1); r.due = addDaysStr(ds, SR_DAYS[r.level]); }
+      } else {
+        r.wrong++; r.last = 0; r.level = 0; r.due = addDaysStr(ds, SR_DAYS[0]);
+      }
       r.date = ds;
       store.qres[it.q.qid] = r;
     });
@@ -3286,7 +3312,7 @@ function tickTimers() {
   const el = document.getElementById("q-timer");
   el.textContent = fmt(elapsed);
   el.className = "qtimer" + (elapsed > cfg.limit*1000 ? " over" : elapsed > cfg.limit*800 ? " warn" : "");
-  if (cfg.mode==="pace" || cfg.mode==="unit") {
+  if (cfg.mode==="pace" || cfg.mode==="unit" || cfg.mode==="review") {
     const pt = document.getElementById("pace-time");
     pt.textContent = fmt(elapsed);
     pt.className = "pace-time" + (elapsed > PACE_TARGET*1000 ? " over" : elapsed > PACE_TARGET*800 ? " warn" : "");
@@ -3320,8 +3346,8 @@ function renderQuestion() {
       <span class="mark">${LETTERS[pos]}</span><span>${esc(q.choices[origIdx])}</span></button>`
   ).join("");
   document.getElementById("flag-btn").className = "flag-btn"+(it.flagged?" on":"");
-  document.getElementById("pace-panel").classList.toggle("hidden", !(cfg.mode==="pace" || cfg.mode==="unit"));
-  document.getElementById("exam-timers").classList.toggle("hidden", cfg.mode==="pace" || cfg.mode==="unit");
+  document.getElementById("pace-panel").classList.toggle("hidden", !(cfg.mode==="pace" || cfg.mode==="unit" || cfg.mode==="review"));
+  document.getElementById("exam-timers").classList.toggle("hidden", cfg.mode==="pace" || cfg.mode==="unit" || cfg.mode==="review");
   document.getElementById("pace-line").classList.add("hidden");
   document.getElementById("drill-feedback").classList.add("hidden");
   ex.drillAnswered = false;
@@ -3354,7 +3380,7 @@ function stopQClock() {
 
 function nextAction() {
   const it = ex.items[ex.idx];
-  if ((cfg.mode==="drill" || cfg.mode==="pace" || cfg.mode==="unit") && !ex.drillAnswered) {
+  if ((cfg.mode==="drill" || cfg.mode==="pace" || cfg.mode==="unit" || cfg.mode==="review") && !ex.drillAnswered) {
     // ドリル/ペース/単元復習: まず答え合わせを表示
     stopQClock();
     ex.drillAnswered = true;
@@ -3367,10 +3393,10 @@ function nextAction() {
     const ex2 = document.getElementById("drill-expl");
     ex2.className = "expl"+(ok?"":" ng");
     ex2.textContent = it.q.expl;
-    if (cfg.mode==="pace" || cfg.mode==="unit") {
+    if (cfg.mode==="pace" || cfg.mode==="unit" || cfg.mode==="review") {
       // ペース/単元復習: かかった秒数と90秒以内かどうかを即フィードバック
       it.paceDone = true;
-      if (cfg.mode==="unit") it.unitDone = true;
+      if (cfg.mode==="unit" || cfg.mode==="review") it.unitDone = true;
       const sec = Math.round(it.timeMs/1000);
       const within = it.timeMs <= PACE_TARGET*1000;
       const pl = document.getElementById("pace-line");
@@ -3404,6 +3430,7 @@ function advance() {
   else if (cfg.mode==="exam") { renderReview(); showView("review"); }
   else if (cfg.mode==="pace") { finishPace(); }
   else if (cfg.mode==="unit") { finishUnit(); }
+  else if (cfg.mode==="review") { finishReview(); }
   else grade();
 }
 function toggleFlag() {
@@ -3414,6 +3441,7 @@ function toggleFlag() {
 function quitExam() {
   if (!confirm("中断しますか？この回の記録は保存されません。")) return;
   clearInterval(timerId); ex=null;
+  if (cfg.mode==="review") cfg.mode = "unit";
   showView("config"); renderHistory();
 }
 
@@ -3577,6 +3605,11 @@ function renderUnitList() {
   const totalUnits = UNITS.length;
   const progPct = totalUnits ? Math.round(doneCount / totalUnits * 100) : 0;
   let html = `<div style="font-size:12px;color:#9a8f7d;font-weight:900;letter-spacing:1px">まっさら一巡 ${doneCount}/${totalUnits}単元（${progPct}%）${data.past ? `　— シーズン${data.season}の記録（閲覧のみ）` : ''}</div><div class="prog-wrap"><div class="prog-bar" style="width:${progPct}%"></div></div>`;
+  const due = data.past ? [] : dueQuestions();
+  const dueSet = new Set(due.map(q => q.qid));
+  if (due.length) {
+    html += `<button class="unit-row" style="border:2px solid #E8304F" onclick="startReview()"><span class="u-name">復習どきの問題<br><span style="font-size:11px;color:#9a8f7d">忘却曲線で今日が復習日になった問題です</span></span><span class="u-meta"><span class="u-pct" style="color:#D81B4C">${due.length}問</span></span></button>`;
+  }
   for (const ch of Object.keys(UNIT_CHAPTERS)) {
     const units = UNITS.filter(u => u.id.split("-")[0] === ch);
     if (!units.length) continue;
@@ -3585,9 +3618,10 @@ function renderUnitList() {
       const n = unitPool(u.id).length;
       const st = stats[u.id];
       const complete = !!st && st.done >= n;
-      const meta = st && st.done > 0
+      const dueN = data.past ? 0 : unitPool(u.id).filter(q => dueSet.has(q.qid)).length;
+      const meta = (st && st.done > 0
         ? `<span class="u-pct" style="color:${Math.round(st.ok / st.done * 100) >= 65 ? '#0A8A68' : '#D81B4C'}">${Math.round(st.ok / st.done * 100)}%</span><br>解いた ${st.done}問`
-        : `未実施`;
+        : `未実施`) + (dueN ? `<br><span style="color:#D81B4C;font-weight:700">復習 ${dueN}問</span>` : ``);
       return `<button class="unit-row${complete ? ' done' : ''}" ${data.past || n === 0 ? 'disabled' : `onclick="startUnit('${u.id}')"`} ${n === 0 ? 'style="opacity:.4"' : ''}><span class="u-name">${esc(u.name)}${complete ? ' <span class="u-done-mark">✓ 一巡完了</span>' : ''}<br><span style="font-size:11px;color:#9a8f7d">全${n}問</span></span><span class="u-meta">${meta}</span></button>`;
     }).join("");
   }
@@ -3603,6 +3637,35 @@ function startUnit(unitId) {
   showView("exam");
   renderQuestion();
   timerId = setInterval(tickTimers, 500);
+}
+function startReview() {
+  const pool = dueQuestions();
+  if (!pool.length) return;
+  cfg.mode = "review";
+  ex = {
+    items: pool.map(q => ({ q, order: shuffle(q.choices.map((_, i) => i)), selected: new Set(), flagged: false, timeMs: 0 })),
+    idx: 0, startedAt: Date.now(), qStartedAt: Date.now(), drillAnswered: false, review: true
+  };
+  showView("exam");
+  renderQuestion();
+  timerId = setInterval(tickTimers, 500);
+}
+function finishReview() {
+  clearInterval(timerId);
+  const done = ex.items.filter(it => it.unitDone);
+  const n = done.length;
+  const ok = done.filter(isCorrect).length;
+  const avgSec = n ? done.reduce((s, it) => s + it.timeMs, 0) / n / 1000 : 0;
+  const within = done.filter(it => it.timeMs <= PACE_TARGET * 1000).length;
+  const pct = n ? Math.round(ok / n * 100) : 0;
+  document.getElementById("unit-result-name").textContent = "復習（忘却曲線）";
+  document.getElementById("unit-stats").innerHTML =
+    `<div class="pace-stat"><div class="v">${n}問</div><div class="l">解いた問題数（全${ex.items.length}問）</div></div>` +
+    `<div class="pace-stat"><div class="v">${ok}問</div><div class="l">正解（${pct}%）</div></div>` +
+    `<div class="pace-stat"><div class="v">${avgSec.toFixed(1)}秒</div><div class="l">平均 / 問（90秒以内 ${within}問）</div></div>`;
+  recordQResults(done);
+  cfg.mode = "unit";
+  showView("unit-result");
 }
 function finishUnit() {
   clearInterval(timerId);
