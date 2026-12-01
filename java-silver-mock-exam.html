@@ -307,7 +307,7 @@
     <div class="card" style="margin-bottom:12px">
       <div style="font-size:12px;font-weight:900;color:#9a8f7d;letter-spacing:1px;margin-bottom:8px">間違えた問題から（自動）</div>
       <div id="auto-notes"></div>
-      <div style="font-size:11px;color:#B0A58F;margin-top:8px">同じ問題に正解すると自動で外れます。</div>
+      <div style="font-size:11px;color:#B0A58F;margin-top:8px">正解した問題は「克服済み」として残ります。テスト前の見直し用にどうぞ。</div>
     </div>
     <div class="card">
       <div style="font-size:12px;font-weight:900;color:#9a8f7d;letter-spacing:1px;margin-bottom:8px">手書きメモ</div>
@@ -3157,12 +3157,14 @@ function renderNotes() {
   if (autoEl) {
     const qres = store0.qres || {};
     const missed = Object.entries(qres)
-      .filter(([id, r]) => r.last === 0 && QBYID[id])
+      .filter(([id, r]) => r.wrong > 0 && QBYID[id])
       .map(([id, r]) => ({ id, r, q: QBYID[id] }))
-      .sort((a, b) => b.r.wrong - a.r.wrong || (a.r.date < b.r.date ? 1 : -1));
+      .sort((a, b) => (a.r.last - b.r.last) || b.r.wrong - a.r.wrong || (a.r.date < b.r.date ? 1 : -1));
     autoEl.innerHTML = missed.length ? missed.map(({ r, q }) =>
-      `<div class="note-row"><div><div class="note-date">${esc(q.cat)} ・ ×${r.wrong}回 ・ 最後に間違えた日 ${esc(r.date)}</div><div class="note-text">${esc(trapLine(q))}</div></div></div>`
-    ).join("") : '<div style="font-size:12px;color:#B0A58F">いま引っかかっている問題はありません</div>';
+      r.last === 0
+        ? `<div class="note-row"><div><div class="note-date">${esc(q.cat)} ・ ×${r.wrong}回 ・ 最後に間違えた日 ${esc(r.date)}</div><div class="note-text">${esc(trapLine(q))}</div></div></div>`
+        : `<div class="note-row" style="opacity:.55"><div><div class="note-date">${esc(q.cat)} ・ ×${r.wrong}回 ・ <span style="color:#0A8A68;font-weight:700">克服済み</span>（最終回答 ${esc(r.date)}）</div><div class="note-text">${esc(trapLine(q))}</div></div></div>`
+    ).join("") : '<div style="font-size:12px;color:#B0A58F">まだ間違えた問題がありません</div>';
   }
   const notes = store0.notes || [];
   const el = document.getElementById("notes-list");
