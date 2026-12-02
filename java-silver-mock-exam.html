@@ -802,7 +802,7 @@ continue outer はラベル付きcontinueで、外側ループの「次の周回
 ・break outer なら外側ループごと終了して "00" だけになる。breakとcontinueの違いに注意`},
 
 // ---------- main・パッケージ ----------
-{cat:"main・パッケージ", text:"次のプログラムを java Main one two three と実行した場合の出力はどれか。", code:
+{cat:"main・パッケージ", tag:"1-2", text:"次のプログラムを java Main one two three と実行した場合の出力はどれか。", code:
 `public class Main {
     public static void main(String[] args) {
         System.out.println(args[1]);
@@ -815,7 +815,7 @@ expl:`正解: two
 
 ・C言語のargv[0]（プログラム名が入る）と混同させるひっかけが定番。Javaでは引数のみが渡る`},
 
-{cat:"main・パッケージ", text:"エントリーポイント（プログラムの起動メソッド）として有効なmainメソッドはどれか。2つ選べ。", code:null, multi:true,
+{cat:"main・パッケージ", tag:"1-1", text:"エントリーポイント（プログラムの起動メソッド）として有効なmainメソッドはどれか。2つ選べ。", code:null, multi:true,
 choices:["public static void main(String[] args)","public void main(String[] args)","static public void main(String... args)","public static int main(String[] args)"], answers:[0,2],
 expl:`正解: AとC
 
@@ -825,7 +825,7 @@ mainはpublic・static・戻り値void・引数はString配列（可変長引数
 ・D: 戻り値はvoidでなければならない（intを返すのはC言語の慣習）
 ・argsという引数名は自由に変えてよい`},
 
-{cat:"main・パッケージ", text:"import文に関する説明として正しいものはどれか。", code:null,
+{cat:"main・パッケージ", tag:"1-3", text:"import文に関する説明として正しいものはどれか。", code:null,
 choices:["java.langパッケージのクラスは明示的なimportが必要である","import java.util.*; と書いてもjava.util.regexパッケージのクラスはインポートされない","import文はクラス宣言の後に書くことができる","package宣言はimport文の後に書く"], answers:[1],
 expl:`正解: ワイルドカードにサブパッケージは含まれない
 
@@ -1238,7 +1238,7 @@ expl:`正解: 11
 ・B(19): インデントが除去されないと思った場合の値
 ・終了デリミタが内容と同じ行にあるため、末尾に改行は付かない。終了デリミタを次の行に置くと末尾改行が入り、その位置がインデント除去の基準にもなる`},
 
-{cat:"main・パッケージ", text:"次のクラスをコンパイルした後、正しく実行できるコマンドはどれか。カレントディレクトリはクラスパスのルート（comフォルダの親）とする。", code:
+{cat:"main・パッケージ", tag:"1-2", text:"次のクラスをコンパイルした後、正しく実行できるコマンドはどれか。カレントディレクトリはクラスパスのルート（comフォルダの親）とする。", code:
 `package com.app;
 public class Main {
     public static void main(String[] args) {
