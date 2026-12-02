@@ -329,7 +329,7 @@
    ============================================================ */
 const QUESTIONS = [
 // ---------- switch ----------
-{cat:"switch式・switch文", text:"次のコードの実行結果はどれか。", code:
+{cat:"switch式・switch文", tag:"3-4", text:"次のコードの実行結果はどれか。", code:
 `int i = 3;
 String s = switch (i) {
     case 1 -> "one";
@@ -347,7 +347,7 @@ switch式でブロック { } を使う場合は yield で値を返す。default 
 ・A/B: i=3 なので一致しない
 ・D: yield の使い方は正しい。「ブロック内で return を使う」と誤解しやすいが、switch式のブロックでは yield が正しい`},
 
-{cat:"switch式・switch文", text:"次のコードをコンパイル・実行するとどうなるか。", code:
+{cat:"switch式・switch文", tag:"3-4", text:"次のコードをコンパイル・実行するとどうなるか。", code:
 `int x = 2;
 String s = switch (x) {
     case 1 -> "A";
@@ -362,7 +362,7 @@ switch「式」は値を必ず生成しなければならないため、すべ�
 ・A: x=2 なので default があれば "B" になるが、そもそもコンパイルが通らない
 ・switch「文」であれば default なしでも合法。式と文の違いを問う定番論点`},
 
-{cat:"switch式・switch文", text:"次のコードの実行結果はどれか。", code:
+{cat:"switch式・switch文", tag:"3-1", text:"次のコードの実行結果はどれか。", code:
 `int i = 1;
 switch (i) {
     case 1: System.out.print("A");
@@ -450,7 +450,7 @@ sealed型を実装（継承）するクラスは、final・sealed・non-sealed �
 ・D: permitsで許可する型を列挙するのはsealedの基本構文。同一ファイル内なら省略も可能だが、あってもエラーにはならない`},
 
 // ---------- インタフェース ----------
-{cat:"インタフェース", text:"次のコードの実行結果はどれか。", code:
+{cat:"インタフェース", tag:"5-7", text:"次のコードの実行結果はどれか。", code:
 `interface Greet {
     private String name() { return "Java"; }
     default void hello() {
@@ -469,7 +469,7 @@ Java 9以降、インタフェースにはprivateメソッドを定義できる�
 
 ・B: 「インタフェース=実装なし」はJava 7までの知識。default/static/privateメソッドは実装を持てる`},
 
-{cat:"インタフェース", text:"次のコードをコンパイルするとどうなるか。", code:
+{cat:"インタフェース", tag:"5-7", text:"次のコードをコンパイルするとどうなるか。", code:
 `interface A { default String m() { return "A"; } }
 interface B { default String m() { return "B"; } }
 class C implements A, B { }`,
@@ -481,7 +481,7 @@ expl:`正解: クラスCでコンパイルエラーになる
 ・A/B: どちらかが自動的に優先されることはない（クラスの継承と違い、インタフェース間に優先順位はない）`},
 
 // ---------- オーバーライド／オーバーロード ----------
-{cat:"オーバーライド／オーバーロード", text:"次のコードをコンパイルするとどうなるか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"6-6", text:"次のコードをコンパイルするとどうなるか。", code:
 `import java.io.IOException;
 class Parent {
     void run() throws IOException { }
@@ -497,7 +497,7 @@ expl:`正解: Childでコンパイルエラーになる
 
 ・D: @Overrideを外しても、シグネチャが同じ以上オーバーライドの規則は適用されるためエラーのまま`},
 
-{cat:"オーバーライド／オーバーロード", text:"次のコードの実行結果はどれか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"4-3", text:"次のコードの実行結果はどれか。", code:
 `public class Main {
     static void m(long x)    { System.out.println("long"); }
     static void m(Integer x) { System.out.println("Integer"); }
@@ -512,7 +512,7 @@ expl:`正解: long
 
 ・この優先順位は頻出。「拡大 > ボクシング > 可変長」と覚える`},
 
-{cat:"オーバーライド／オーバーロード", text:"次のコードの実行結果はどれか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"5-3", text:"次のコードの実行結果はどれか。", code:
 `class A { static String who() { return "A"; } }
 class B extends A { static String who() { return "B"; } }
 public class Main {
@@ -593,7 +593,7 @@ expl:`正解: Ab
 ・「フィールドは静的、メソッドは動的」は超頻出。フィールドとメソッドが同名系で並んでいたらこの論点を疑う`},
 
 // ---------- 例外処理 ----------
-{cat:"例外処理", text:"非チェック例外（unchecked exception）はどれか。2つ選べ。", code:null, multi:true,
+{cat:"例外処理", tag:"6-1", text:"非チェック例外（unchecked exception）はどれか。2つ選べ。", code:null, multi:true,
 choices:["IOException","NullPointerException","FileNotFoundException","ArithmeticException"], answers:[1,3],
 expl:`正解: NullPointerException と ArithmeticException
 
@@ -602,7 +602,7 @@ RuntimeExceptionとそのサブクラス、およびErrorが非チェック例�
 ・IOException / FileNotFoundException（IOExceptionのサブクラス）はチェック例外で、コンパイラが処理を強制する
 ・代表例の分類は暗記必須: 非チェック → NPE, ArrayIndexOutOfBounds, ClassCast, NumberFormat, Arithmetic, IllegalArgument`},
 
-{cat:"例外処理", text:"次のコードをコンパイルするとどうなるか。", code:
+{cat:"例外処理", tag:"6-5", text:"次のコードをコンパイルするとどうなるか。", code:
 `import java.io.*;
 public class Main {
     public static void main(String[] args) {
@@ -620,7 +620,7 @@ multi-catchに並べる例外同士は、継承関係にあってはならない
 
 ・関連知識: multi-catchの変数 e は暗黙的にfinalで、再代入できない`},
 
-{cat:"例外処理", text:"次のコードの実行結果はどれか。", code:
+{cat:"例外処理", tag:"6-3", text:"次のコードの実行結果はどれか。", code:
 `class Res implements AutoCloseable {
     private final String id;
     Res(String id) { this.id = id; }
@@ -641,7 +641,7 @@ try-with-resourcesでは、リソースは「宣言と逆順」でクローズ�
 ・逆順になる理由は、後に作ったリソースが先のリソースに依存している可能性があるため
 ・close()のthrows Exceptionを宣言しないオーバーライドは「例外を狭める」方向なので合法`},
 
-{cat:"例外処理", text:"次のコードの実行結果はどれか。", code:
+{cat:"例外処理", tag:"6-2", text:"次のコードの実行結果はどれか。", code:
 `public class Main {
     static int m() {
         try {
@@ -661,7 +661,7 @@ finallyブロックはreturnの「後」ではなく、メソッドが呼び出�
 
 ・出力順は F → 1。「returnしたらfinallyは実行されない」という誤解を突く定番問題`},
 
-{cat:"例外処理", text:"次のコードをコンパイルするとどうなるか。", code:
+{cat:"例外処理", tag:"6-4", text:"次のコードをコンパイルするとどうなるか。", code:
 `class MyException extends Exception { }
 public class Main {
     static void doIt() {
@@ -757,7 +757,7 @@ substring(begin, end) はbeginを含み、endを含まない。インデック�
 ・迷ったら「文字数 = end - begin」（7-3=4文字）で検算すると速い`},
 
 // ---------- 繰り返し文 ----------
-{cat:"繰り返し文", text:"次のコードの実行結果はどれか。", code:
+{cat:"繰り返し文", tag:"3-2", text:"次のコードの実行結果はどれか。", code:
 `int i = 5;
 do {
     System.out.print(i + " ");
@@ -770,7 +770,7 @@ do-whileは条件判定の「前」に必ず1回ボディを実行する。"5 " 
 
 ・whileループなら最初の判定でfalseとなり何も出力されない。do-whileとの違いはここだけ`},
 
-{cat:"繰り返し文", text:"次のコードの実行結果はどれか。", code:
+{cat:"繰り返し文", tag:"3-2", text:"次のコードの実行結果はどれか。", code:
 `int[][] arr = { {1, 2}, {3, 4, 5} };
 int sum = 0;
 for (int[] row : arr) {
@@ -786,7 +786,7 @@ expl:`正解: 15
 
 ・D: 拡張forの変数型が要素型と一致していれば合法。外側を int で受けていたらコンパイルエラー`},
 
-{cat:"繰り返し文", text:"次のコードの実行結果はどれか。", code:
+{cat:"繰り返し文", tag:"3-3", text:"次のコードの実行結果はどれか。", code:
 `outer:
 for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
@@ -835,7 +835,7 @@ import java.util.*; がインポートするのはjava.util直下のクラスの
 ・C/D: ソースファイルの順序は package → import → クラス宣言 で固定`},
 
 // ---------- コンストラクタ・抽象クラス ----------
-{cat:"コンストラクタ・抽象クラス", text:"次のコードの実行結果はどれか。", code:
+{cat:"コンストラクタ・抽象クラス", tag:"4-2", text:"次のコードの実行結果はどれか。", code:
 `class A {
     A() { System.out.print("A"); }
 }
@@ -854,7 +854,7 @@ expl:`正解: AB
 
 ・親に引数なしコンストラクタが存在しない（引数ありのみ定義されている）場合は、明示的にsuper(引数)を書かないとコンパイルエラーになる点もセットで頻出`},
 
-{cat:"コンストラクタ・抽象クラス", text:"次のコードをコンパイルするとどうなるか。", code:
+{cat:"コンストラクタ・抽象クラス", tag:"4-2", text:"次のコードをコンパイルするとどうなるか。", code:
 `public class Main {
     Main(int x) { System.out.print("X"); }
     Main() {
@@ -873,7 +873,7 @@ this()（別コンストラクタの呼び出し）はコンストラクタの�
 ・A: this(1)を先頭に移動すれば "XC" と出力される
 ・this()とsuper()を同じコンストラクタ内に両方書くこともできない（どちらも先頭でなければならないため）`},
 
-{cat:"コンストラクタ・抽象クラス", text:"次のコードの実行結果はどれか。", code:
+{cat:"コンストラクタ・抽象クラス", tag:"5-2", text:"次のコードの実行結果はどれか。", code:
 `abstract class Shape {
     abstract double area();
     void print() { System.out.println("area=" + area()); }
@@ -900,7 +900,7 @@ expl:`正解: area=3.0
    第2セット：本番寄り（長文コード・複合論点・弱点重点配合）
    ============================================================ */
 const QUESTIONS2 = [
-{cat:"オーバーライド／オーバーロード", text:"次のコードの実行結果はどれか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"5-3", text:"次のコードの実行結果はどれか。", code:
 `class Base {
     static String id() { return "B-static"; }
     String name = "Base";
@@ -929,7 +929,7 @@ expl:`正解: SBaseB-staticS
 
 ・「メソッドは動的、フィールドとstaticは静的」を1つのコードで確認する問題。本番はこの形式で複数論点を同時に問うてくる`},
 
-{cat:"オーバーライド／オーバーロード", text:"次のコードの実行結果はどれか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"4-3", text:"次のコードの実行結果はどれか。", code:
 `public class Main {
     static void m(Object o) { System.out.println("Object"); }
     static void m(String s) { System.out.println("String"); }
@@ -945,7 +945,7 @@ nullはどの参照型にも渡せるが、オーバーロード解決では「�
 ・C: 曖昧エラーになるのは、StringとStringBuilderのように継承関係にない候補が複数あるとき。その場合は (String) null のようにキャストで指定する
 ・D: nullを渡すこと自体は例外にならない（sを使わない限り）`},
 
-{cat:"オーバーライド／オーバーロード", text:"次のコードをコンパイル・実行するとどうなるか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"5-3", text:"次のコードをコンパイル・実行するとどうなるか。", code:
 `import java.io.IOException;
 class A {
     protected Object get(int n) throws IOException { return "A"; }
@@ -975,7 +975,7 @@ expl:`正解: B と出力される
 
 ・狭める方向（public→private、例外を増やす）だけがエラーになる、と整理して覚える`},
 
-{cat:"オーバーライド／オーバーロード", text:"次のコードをコンパイル・実行するとどうなるか。", code:
+{cat:"オーバーライド／オーバーロード", tag:"4-3", text:"次のコードをコンパイル・実行するとどうなるか。", code:
 `public class Main {
     static void m(int a, long b)  { System.out.println("1"); }
     static void m(long a, int b)  { System.out.println("2"); }
@@ -991,7 +991,7 @@ m(1, 2) の引数は (int, int)。候補①は第2引数をint→longに拡大�
 ・m(1, 2L) なら①に完全一致寄りで確定、m(1L, 2) なら②に確定する
 ・「どちらも変換すれば呼べる」ときに順位が付けられなければエラー、という原則`},
 
-{cat:"コンストラクタ・抽象クラス", text:"次のコードの実行結果はどれか。", code:
+{cat:"コンストラクタ・抽象クラス", tag:"4-2", text:"次のコードの実行結果はどれか。", code:
 `class Parent {
     Parent() {
         System.out.print("P");
@@ -1093,7 +1093,7 @@ expl:`正解: コンパイルエラーになる
 
 ・&& なら右側で使える（左がtrueの場合しか評価されないから）。「&&は使える、||は使えない」とセットで暗記してよいが、理屈（フロースコープ）で覚えると否定形にも対応できる`},
 
-{cat:"例外処理", text:"次のコードの実行結果はどれか。", code:
+{cat:"例外処理", tag:"6-2", text:"次のコードの実行結果はどれか。", code:
 `public class Main {
     static String m() {
         try {
@@ -1117,7 +1117,7 @@ new int[2] の有効な添字は0と1なので、a[2]への代入でArrayIndexOu
 
 ・「例外の発生行がreturnより前か」と「finallyはreturnより先に実行される」の2段構え`},
 
-{cat:"例外処理", text:"次のコードをコンパイルするとどうなるか。", code:
+{cat:"例外処理", tag:"6-2", text:"次のコードをコンパイルするとどうなるか。", code:
 `public class Main {
     public static void main(String[] args) {
         try {
@@ -1137,7 +1137,7 @@ catchは上から順に評価されるため、スーパークラス（RuntimeEx
 ・順番を逆（サブクラス→スーパークラス）にすれば合法で、出力は "I" になる
 ・catchの並び順は「具体的なものから先に」`},
 
-{cat:"例外処理", text:"次のコードの実行結果はどれか。", code:
+{cat:"例外処理", tag:"6-3", text:"次のコードの実行結果はどれか。", code:
 `class R implements AutoCloseable {
     private final String n;
     R(String n) { this.n = n; System.out.print("o" + n); }
@@ -1159,7 +1159,7 @@ expl:`正解: o1o2Tc2c1F
 
 ・「close→finally」の順が盲点になりやすい。try-with-resourcesのcloseは、catchやfinallyよりも先に実行される`},
 
-{cat:"例外処理", text:"次のコードの実行結果はどれか。", code:
+{cat:"例外処理", tag:"6-4", text:"次のコードの実行結果はどれか。", code:
 `class AppException extends RuntimeException {
     AppException(String m) { super(m); }
 }
@@ -1254,7 +1254,7 @@ expl:`正解: java com.app.Main
 ・C: .class拡張子は付けない
 ・D: com/appに移動するとクラスパスのルートがずれるため、やはり見つからない`},
 
-{cat:"インタフェース", text:"次のコードの実行結果はどれか。", code:
+{cat:"インタフェース", tag:"5-7", text:"次のコードの実行結果はどれか。", code:
 `interface Engine {
     default String start() { return "E"; }
 }
@@ -1298,7 +1298,7 @@ recordはequals()・hashCode()・toString()を自動生成する。
 
 ・通常のクラスなら②はfalse（Objectのequalsは参照比較）。「recordだから内容比較」がポイント`},
 
-{cat:"繰り返し文", text:"次のコードの実行結果はどれか。", code:
+{cat:"繰り返し文", tag:"3-3", text:"次のコードの実行結果はどれか。", code:
 `public class Main {
     public static void main(String[] args) {
         int i = 0;
