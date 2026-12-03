@@ -3604,7 +3604,19 @@ function renderUnitList() {
   }
   const totalUnits = UNITS.length;
   const progPct = totalUnits ? Math.round(doneCount / totalUnits * 100) : 0;
-  let html = `<div style="font-size:12px;color:#9a8f7d;font-weight:900;letter-spacing:1px">まっさら一巡 ${doneCount}/${totalUnits}単元（${progPct}%）${data.past ? `　— シーズン${data.season}の記録（閲覧のみ）` : ''}</div><div class="prog-wrap"><div class="prog-bar" style="width:${progPct}%"></div></div>`;
+  let paceHtml = '';
+  if (!data.past) {
+    // ペース目標（2026-12-04追加）：2026-12-01再開、1日1単元を目安に約5週間で一巡
+    const start = new Date(2026, 11, 1);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayNum = Math.max(1, Math.floor((today - start) / 86400000) + 1);
+    const expect = Math.min(dayNum, totalUnits);
+    const diff = doneCount - expect;
+    const paceWord = doneCount >= totalUnits ? '一巡完了！' : diff > 0 ? `目安より ${diff}単元 先行` : diff === 0 ? '目安どおり' : `目安より ${-diff}単元 ゆっくり（上乗せ不要）`;
+    paceHtml = `<div style="font-size:11px;color:#9a8f7d;margin-top:4px">ペース目安：1日1単元・1月上旬に一巡　—　${dayNum}日目／目安 ${expect}単元まで、今 ${doneCount}単元（${paceWord}）</div>`;
+  }
+  let html = `<div style="font-size:12px;color:#9a8f7d;font-weight:900;letter-spacing:1px">まっさら一巡 ${doneCount}/${totalUnits}単元（${progPct}%）${data.past ? `　— シーズン${data.season}の記録（閲覧のみ）` : ''}</div><div class="prog-wrap"><div class="prog-bar" style="width:${progPct}%"></div></div>${paceHtml}`;
   const due = data.past ? [] : dueQuestions();
   const dueSet = new Set(due.map(q => q.qid));
   if (due.length) {
