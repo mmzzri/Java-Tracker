@@ -3337,7 +3337,7 @@ function renderQuestion() {
   prevBtn.disabled = ex.idx === 0;
   document.getElementById("exam-pos").textContent = `問 ${ex.idx+1} / ${ex.items.length}`;
   document.getElementById("exam-bar").style.width = `${(ex.idx/ex.items.length)*100}%`;
-  document.getElementById("q-text").innerHTML = esc(q.text) + (q.multi?'<span class="multi-tag">2つ選択</span>':"");
+  document.getElementById("q-text").innerHTML = esc(q.text) + (q.multi?'<span class="multi-tag">'+q.answers.length+'つ選択</span>':"");
   const codeEl = document.getElementById("q-code");
   if (q.code) { codeEl.textContent = q.code; codeEl.classList.remove("hidden"); }
   else codeEl.classList.add("hidden");
