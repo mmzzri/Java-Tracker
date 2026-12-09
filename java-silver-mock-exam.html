@@ -174,6 +174,7 @@
         <button data-v="1" onclick="setQSet('1',this)">第1</button>
         <button class="on" data-v="2" onclick="setQSet('2',this)">第2（本番寄り）</button>
         <button data-v="3" onclick="setQSet('3',this)">第3（本番形式60問）</button>
+        <button data-v="ex1" onclick="setQSet('ex1',this)">追加練習1（30問）</button>
         <button data-v="all" onclick="setQSet('all',this)">全部</button>
       </div>
       <div id="pace-note" class="hidden" style="font-size:12px;color:#9a8f7d;margin-top:6px">ペース練習は専用問題30問（第1〜第3セットとは別の問題）から出題されます。問題セットの選択は反映されません。</div>
@@ -3029,12 +3030,500 @@ expl:`正解: caught と出力される
 multi-catch で並べられるのは、継承関係のない例外型同士。NullPointerException と ArithmeticException は別系統（どちらも RuntimeException の子だが互いに親子ではない）なので、この書き方は正しく、NullPointerException が捕捉される。親と子を並べるとコンパイルエラーになる。`},
 ];
 
+/* ---------- 追加練習問題セット1（2026-12-09作成の30問: 例外10＋スコープ10＋その他10） ---------- */
+const QUESTIONS_EXTRA1 = [
+ {
+  "cat": "6-2 try-catch文による例外処理",
+  "tag": "6-2",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int[] a = new int[2];\n            System.out.println(a[5]);\n        } catch (Exception e) {\n            System.out.println(\"A\");\n        } catch (ArrayIndexOutOfBoundsException e) {\n            System.out.println(\"B\");\n        }\n    }\n}",
+  "choices": [
+   "「A」と表示される",
+   "「B」と表示される",
+   "コンパイルエラーになる",
+   "例外がそのまま伝播してプログラムが異常終了する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\n親クラス Exception の catch が先にあると、子の ArrayIndexOutOfBoundsException の catch には永遠に到達できない。到達不能コードとしてコンパイルエラーになる。\n\n・機能: catch の判定順序。catch は上から順にマッチするか判定される。\n・引っかけ: 「Aと表示される」と答えさせたい形。catch は「先に書いたもの勝ち」ではなく、子→親の順に書くのがルール。"
+ },
+ {
+  "cat": "6-2 try-catch文による例外処理",
+  "tag": "6-2",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "public class Main {\n    static int test() {\n        try {\n            return 1;\n        } finally {\n            System.out.println(\"finally\");\n        }\n    }\n    public static void main(String[] args) {\n        System.out.println(test());\n    }\n}",
+  "choices": [
+   "「1」だけが表示される",
+   "「finally」「1」の順に表示される",
+   "「1」「finally」の順に表示される",
+   "コンパイルエラーになる"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「finally」「1」の順に表示される\n\nreturn の値（1）が確定したあと finally が走り、その後 main 側の println が動く。だから「finally」→「1」。\n\n・機能: finally ブロック。try から return する場合でも、finally は必ず実行されてからメソッドを抜ける。\n・引っかけ: 「return したら finally は飛ばされる」は誤り。finally が実行されないのは System.exit() のときくらい。"
+ },
+ {
+  "cat": "6-3 try-with-resources文",
+  "tag": "6-3",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "class R implements AutoCloseable {\n    private String name;\n    R(String name) { this.name = name; }\n    public void close() {\n        System.out.println(\"close:\" + name);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        try (R r1 = new R(\"1\"); R r2 = new R(\"2\")) {\n            System.out.println(\"body\");\n        } catch (Exception e) {\n            System.out.println(\"error\");\n        }\n    }\n}",
+  "choices": [
+   "「body」「close:1」「close:2」の順に表示される",
+   "「body」「close:2」「close:1」の順に表示される",
+   "「body」だけが表示される",
+   "コンパイルエラーになる"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「body」「close:2」「close:1」の順に表示される\n\nclose は「開いた順の逆」に呼ばれる。先に開いた r1 より、後に開いた r2 が先に閉じられる。\n\n・機能: try-with-resources。AutoCloseable のリソースは try 終了時に自動で close される。\n・引っかけ: 宣言順（1→2）に閉じられると思いがち。スタックと同じで後入れ先出し。"
+ },
+ {
+  "cat": "6-2 try-catch文による例外処理",
+  "tag": "6-2",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "import java.io.IOException;\n\npublic class Main {\n    public static void main(String[] args) {\n        try {\n            System.out.println(\"hi\");\n        } catch (IOException e) {\n            System.out.println(\"io\");\n        }\n    }\n}",
+  "choices": [
+   "「hi」と表示される",
+   "「hi」「io」の順に表示される",
+   "コンパイルエラーになる",
+   "実行時に IOException が発生する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\ntry の中身は println だけで IOException は発生し得ない。チェック例外は「起こり得るもの」しか catch できない。\n\n・機能: チェック例外の catch 条件。try の中で「投げられる可能性がない」チェック例外を catch するとコンパイルエラーになる。\n・引っかけ: catch (Exception) なら常に書ける（RuntimeException が起こり得るため）。チェック例外の具象クラスを書いたときだけこの罠が出る。"
+ },
+ {
+  "cat": "6-5 multi-catch句",
+  "tag": "6-5",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        try {\n            throw new NullPointerException();\n        } catch (Exception | RuntimeException e) {\n            System.out.println(\"caught\");\n        }\n    }\n}",
+  "choices": [
+   "「caught」と表示される",
+   "何も表示されず正常終了する",
+   "コンパイルエラーになる",
+   "NullPointerException が伝播して異常終了する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\n継承関係にある型同士（親 Exception と子 RuntimeException）は並べられない。親だけで両方カバーできてしまうため、コンパイルエラーになる。\n\n・機能: multi-catch。`catch (A | B e)` で複数の例外型をまとめて捕まえる。\n・引っかけ: 「どうせ捕まるから動くはず」と思わせる形。なお multi-catch の例外変数 e は暗黙に final で再代入もできない。"
+ },
+ {
+  "cat": "6-6 例外とオーバーライドの規則",
+  "tag": "6-6",
+  "text": "次のコードをコンパイルした結果はどれか。",
+  "code": "import java.io.IOException;\n\nclass A {\n    void m() throws IOException {\n    }\n}\n\nclass B extends A {\n    @Override\n    void m() throws Exception {\n    }\n}",
+  "choices": [
+   "正常にコンパイルできる",
+   "コンパイルエラーになる（オーバーライド側が広いチェック例外を追加している）",
+   "コンパイルエラーになる（@Override の付け方が間違っている）",
+   "コンパイルはできるが、実行すると例外が発生する"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: コンパイルエラーになる（オーバーライド側が広いチェック例外を追加している）\n\n親 A の呼び出し側は IOException への備えしかしていない。子 B が Exception 全般を投げると、その前提が壊れる。狭める・消すのは可、広げるのは不可。\n\n・機能: オーバーライドと throws の規則。オーバーライド側は、親の throws より広いチェック例外を追加できない。\n・引っかけ: 「throws は自由に書き換えられる」は誤り。非チェック例外なら何を追加しても問題ない点と混同しやすい。"
+ },
+ {
+  "cat": "6-1 例外の仕組みと例外クラス階層",
+  "tag": "6-1",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int n = Integer.parseInt(\"abc\");\n            System.out.println(n);\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"IAE\");\n        } catch (RuntimeException e) {\n            System.out.println(\"RE\");\n        }\n    }\n}",
+  "choices": [
+   "「IAE」と表示される",
+   "「RE」と表示される",
+   "コンパイルエラーになる",
+   "NumberFormatException が伝播して異常終了する"
+  ],
+  "answers": [
+   0
+  ],
+  "expl": "正解: 「IAE」と表示される\n\nNumberFormatException は IllegalArgumentException の子クラス。だから上の catch (IllegalArgumentException) で捕まる。\n\n・機能: 例外クラスの継承階層。parseInt の失敗は NumberFormatException を投げる。\n・引っかけ: 「NumberFormatException 専用の catch がないから RE 側に行く」は誤り。catch は親クラスでも受けられる。"
+ },
+ {
+  "cat": "6-3 try-with-resources文",
+  "tag": "6-3",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "class R implements AutoCloseable {\n    public void close() throws Exception {\n        throw new Exception(\"close\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        try (R r = new R()) {\n            throw new Exception(\"body\");\n        } catch (Exception e) {\n            System.out.println(e.getMessage());\n        }\n    }\n}",
+  "choices": [
+   "「close」と表示される",
+   "「body」と表示される",
+   "「body」「close」の順に表示される",
+   "コンパイルエラーになる"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「body」と表示される\n\n本体の \"body\" が主たる例外として catch に渡る。\"close\" は getSuppressed() で取得できる側に回る。\n\n・機能: try-with-resources の例外の優先順位。本体で発生した例外が表に出て、close で発生した例外は抑制（suppressed）される。\n・引っかけ: 「後から起きた close の例外で上書きされる」と思いがち。実行順は 本体 → close → catch → finally で、表に出るのは本体の例外。"
+ },
+ {
+  "cat": "6-1 例外の仕組みと例外クラス階層",
+  "tag": "6-1",
+  "text": "非チェック例外（RuntimeException 系）であるものを、当てはまるもの全て選べ。 - A. IOException - B. NullPointerException - C. ClassCastException - D. StackOverflowError - E. ArithmeticException",
+  "choices": [
+   "IOException",
+   "NullPointerException",
+   "ClassCastException",
+   "StackOverflowError",
+   "ArithmeticException"
+  ],
+  "answers": [
+   1,
+   2,
+   4
+  ],
+  "expl": "正解: NullPointerException、ClassCastException、ArithmeticException\n\nNullPointerException、ClassCastException、ArithmeticException はいずれも RuntimeException 系。IOException はチェック例外。\n\n・機能: チェック例外／非チェック例外／エラーの分類。非チェック例外は RuntimeException の子クラス。\n・引っかけ: D の StackOverflowError は Error であって RuntimeException 系ではない。catch (Exception) でも捕まらない。「実行時に起きる＝非チェック例外」とひとまとめにしないこと。"
+ },
+ {
+  "cat": "6-4 カスタム例外の作成",
+  "tag": "6-4",
+  "text": "次のコードをコンパイルした結果はどれか。",
+  "code": "class MyException extends Exception {\n}\n\npublic class Main {\n    static void m() throws MyException {\n        throw new MyException();\n    }\n    public static void main(String[] args) {\n        m();\n    }\n}",
+  "choices": [
+   "正常にコンパイルでき、実行すると MyException が発生する",
+   "正常にコンパイルでき、何も起きずに正常終了する",
+   "コンパイルエラーになる",
+   "コンパイルエラーになる（カスタム例外クラスは public でなければならない）"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\nMyException はチェック例外。m() は throws で予告しているが、呼び出し側の main が catch も throws もしていないためコンパイルエラー。\n\n・機能: カスタム例外。Exception を継承するとチェック例外、RuntimeException を継承すると非チェック例外になる。\n・引っかけ: 「自分で作った例外は自由に投げられる」は誤り。継承元でチェック／非チェックが決まるのがポイント。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        int x;\n        System.out.println(x);\n    }\n}",
+  "choices": [
+   "「0」と表示される",
+   "何も表示されず正常終了する",
+   "コンパイルエラーになる",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\n値を代入する前に使うと「初期化されていない可能性」でコンパイルエラーになる。\n\n・機能: ローカル変数の初期化ルール。ローカル変数は自動初期化されない。\n・引っかけ: フィールドなら int は 0 で自動初期化される（問12）。ローカル変数とフィールドでルールが違うのが核心。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "class Test {\n    int a;\n    boolean b;\n    String s;\n    void print() {\n        System.out.println(a + \" \" + b + \" \" + s);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new Test().print();\n    }\n}",
+  "choices": [
+   "コンパイルエラーになる",
+   "「0 false null」と表示される",
+   "実行時に NullPointerException が発生する",
+   "表示内容は不定（ゴミ値が出る）"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「0 false null」と表示される\n\nTest の各フィールドは未代入でもデフォルト値が入っているので、そのまま表示できる。\n\n・機能: フィールドのデフォルト値。数値は 0、boolean は false、参照型は null で自動初期化される。\n・引っかけ: 「null が混ざるから NullPointerException」は誤り。表示するだけなら例外にはならない。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        if (true) {\n            int x = 5;\n        }\n        System.out.println(x);\n    }\n}",
+  "choices": [
+   "「5」と表示される",
+   "「0」と表示される",
+   "コンパイルエラーになる",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\nx は if ブロックの中で宣言されたので、ブロックを抜けた println からは見えない。コンパイルエラーになる。\n\n・機能: ブロックのスコープ。変数は宣言したブロック { } の終わりまでが有効範囲。\n・引っかけ: if (true) で常に実行されるから使えそうに見えるが、スコープは実行の有無ではなくブロックで決まる。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 0; i < 3; i++) {\n            System.out.print(i);\n        }\n        System.out.println(i);\n    }\n}",
+  "choices": [
+   "「0123」と表示される",
+   "「012」と表示され、最後の行は「3」と表示される",
+   "コンパイルエラーになる",
+   "「012」とだけ表示される"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\nループを抜けた後の println(i) の i は存在しないため、コンパイルエラーになる。\n\n・機能: for ループ変数のスコープ。初期化部で宣言した変数はループの中だけ有効。\n・引っかけ: 「最後の値 3 が残っているはず」と思わせる形。ループ後に i を使いたいなら、宣言を for の外に出す必要がある。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "class Test {\n    int x = 10;\n    void m() {\n        int x = 20;\n        System.out.println(x);\n        System.out.println(this.x);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new Test().m();\n    }\n}",
+  "choices": [
+   "「20」「20」の順に表示される",
+   "「10」「10」の順に表示される",
+   "「20」「10」の順に表示される",
+   "コンパイルエラーになる"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: 「20」「10」の順に表示される\n\n素の x はローカル変数の 20、this.x はフィールドの 10 を指す。\n\n・機能: 変数のシャドーイング。メソッド内のローカル変数は、同名のフィールドを隠す。\n・引っかけ: 「どちらも同じ x を見ている」は誤り。同名でも、this を付けるかどうかで指す先が変わる。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードをコンパイル・実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int n = Integer.parseInt(\"5\");\n        } catch (NumberFormatException e) {\n            System.out.println(n);\n        }\n    }\n}",
+  "choices": [
+   "何も表示されず正常終了する",
+   "「5」と表示される",
+   "コンパイルエラーになる",
+   "実行時に NumberFormatException が発生する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\nn のスコープは try ブロック内のみ。catch 側の println(n) はコンパイルエラーになる。\n\n・機能: try ブロックのスコープ。try の中で宣言した変数は、catch や finally からは見えない。\n・引っかけ: 例外処理とスコープの合わせ技。catch で結果を使いたいなら、変数の宣言を try の外に出しておく。"
+ },
+ {
+  "cat": "2-2 ローカル変数型推論（var）",
+  "tag": "2-2",
+  "text": "次のコードをコンパイルした結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        var x = 10;\n        x = \"hello\";\n        System.out.println(x);\n    }\n}",
+  "choices": [
+   "正常にコンパイルでき、「hello」と表示される",
+   "正常にコンパイルでき、「10」と表示される",
+   "コンパイルエラーになる",
+   "実行時に ClassCastException が発生する"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\nx の型は int に確定済み。あとから String を代入することはできない。\n\n・機能: var の型推論。var は「型がない」のではなく、初期化式からコンパイラが型を確定させる。\n・引っかけ: 「var は何でも入る動的型付け」は誤り。決まった型は後から変えられない。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3};\n        for (int n : a) {\n            n = n * 10;\n        }\n        System.out.println(a[0]);\n    }\n}",
+  "choices": [
+   "「10」と表示される",
+   "「1」と表示される",
+   "コンパイルエラーになる",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「1」と表示される\n\nn を書き換えても元の配列 a の中身は変わらない。a[0] は 1 のまま。\n\n・機能: 拡張 for 文のループ変数。ループ変数には要素の「コピー」が入る。\n・引っかけ: 「配列の要素を直接触っている」は誤り。参照型の要素なら参照先の中身は変えられるが、参照そのものの付け替えは元の配列に効かないのと同じ考え方。"
+ },
+ {
+  "cat": "2-1 変数の宣言・初期化とスコープ",
+  "tag": "2-1",
+  "text": "次のコードを実行した結果はどれか。",
+  "code": "public class Main {\n    static void change(int n) {\n        n = 100;\n    }\n    public static void main(String[] args) {\n        int n = 5;\n        change(n);\n        System.out.println(n);\n    }\n}",
+  "choices": [
+   "「100」と表示される",
+   "「5」と表示される",
+   "コンパイルエラーになる",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「5」と表示される\n\nchange の中の n はコピー。100 を代入しても呼び出し側の n は 5 のまま。\n\n・機能: 引数の値渡し。Java の引数は全て値渡しで、プリミティブ型は値のコピーが渡る。\n・引っかけ: 「メソッドの中で変えたら外にも反映される」は誤り。オブジェクト参照を渡した場合も、渡るのは参照のコピー（参照先の中身は変えられるが、参照の付け替えは効かない）。"
+ },
+ {
+  "cat": "2-2 ローカル変数型推論（var）",
+  "tag": "2-2",
+  "text": "コンパイルエラーになる宣言・代入を、当てはまるもの全て選べ。 - A. `var a;` - B. `var b = null;` - C. `var c = 5;` の後に `c = 6;` と書く - D. クラス直下のフィールドとして `var d = 5;` と書く - E. `var e = new int[]{1, 2};`",
+  "choices": [
+   "`var a;`",
+   "`var b = null;`",
+   "`var c = 5;` の後に `c = 6;` と書く",
+   "クラス直下のフィールドとして `var d = 5;` と書く",
+   "`var e = new int[]{1, 2};`"
+  ],
+  "answers": [
+   0,
+   1,
+   3
+  ],
+  "expl": "正解: `var a;`、`var b = null;`、クラス直下のフィールドとして `var d = 5;` と書く\n\nA は初期化式がなく型を推論できない。B は null からは型を推論できない。D の var はローカル変数専用で、フィールドには使えない。\n\n・機能: var が使えない場面の整理。\n・引っかけ: C は int に確定した後の int の代入なので問題なし。E は new int[]{...} と型が明示されていれば配列でも推論できる（{1, 2} の省略形だけだと不可）。"
+ },
+ {
+  "cat": "3-5 演算子",
+  "tag": "3-5",
+  "text": "次のコードを実行した結果はどれか。（2章・型昇格と複合代入）",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        byte b = 10;\n        b += 5;\n        System.out.println(b);\n    }\n}",
+  "choices": [
+   "「15」と表示される",
+   "コンパイルエラーになる",
+   "「10」と表示される",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   0
+  ],
+  "expl": "正解: 「15」と表示される\n\nb + 5 は int になるが、+= が byte へのキャストを内蔵しているためコンパイルでき、15 になる。\n\n・機能: 複合代入演算子（+= など）。計算結果は左辺の型へ暗黙にキャストされて代入される。\n・引っかけ: `b = b + 5;` と書くと int から byte への暗黙変換はされずコンパイルエラー。+= と = の違いが狙い目。"
+ },
+ {
+  "cat": "2-3 文字列の作成と操作",
+  "tag": "2-3",
+  "text": "次のコードを実行した結果はどれか。（2章・文字列プール）",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        String s1 = \"abc\";\n        String s2 = new String(\"abc\");\n        String s3 = \"abc\";\n        System.out.println((s1 == s2) + \" \" + (s1 == s3) + \" \" + s1.equals(s2));\n    }\n}",
+  "choices": [
+   "「true true true」と表示される",
+   "「false true true」と表示される",
+   "「false false true」と表示される",
+   "コンパイルエラーになる"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「false true true」と表示される\n\ns1 と s3 は同じリテラルなので同一参照（true）。s2 は new で作った別物（false）。中身の比較 equals は true。\n\n・機能: 文字列プールと == 比較。リテラルはプールで共有されるが、new String(...) は別オブジェクトを作る。\n・引っかけ: 文字列の比較は equals が原則。== が true になるのはリテラル同士など参照が一致するときだけ。"
+ },
+ {
+  "cat": "2-3 文字列の作成と操作",
+  "tag": "2-3",
+  "text": "次のコードを実行した結果はどれか。（2章・String の不変性）",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        String s = \"abc\";\n        s.toUpperCase();\n        s.concat(\"def\");\n        System.out.println(s);\n    }\n}",
+  "choices": [
+   "「ABCDEF」と表示される",
+   "「ABC」と表示される",
+   "「abcdef」と表示される",
+   "「abc」と表示される"
+  ],
+  "answers": [
+   3
+  ],
+  "expl": "正解: 「abc」と表示される\n\nどちらの戻り値も受け取っていないので、s は \"abc\" のまま。\n\n・機能: String の不変性（immutable）。toUpperCase や concat は新しい文字列を返すだけで、元の文字列は変わらない。\n・引っかけ: 「メソッドを呼べばその場で書き換わる」は StringBuilder との混同。StringBuilder の append などは自分自身を書き換える。"
+ },
+ {
+  "cat": "2-5 ArrayListの使用",
+  "tag": "2-5",
+  "text": "次のコードを実行した結果はどれか。（2章・ArrayList）",
+  "code": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> list = new ArrayList<>();\n        list.add(10);\n        list.add(20);\n        list.add(30);\n        list.remove(1);\n        System.out.println(list);\n    }\n}",
+  "choices": [
+   "「[10, 30]」と表示される",
+   "「[20, 30]」と表示される",
+   "「[10, 20]」と表示される",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   0
+  ],
+  "expl": "正解: 「[10, 30]」と表示される\n\nremove(1) は値 1 ではなく、インデックス 1 の要素（20）を消す。残りは [10, 30]。\n\n・機能: ArrayList の remove。引数が int なら「インデックス指定」として扱われる。\n・引っかけ: List<Integer> で「値 1 を消したい」なら remove(Integer.valueOf(1)) と書く。remove(int)／remove(Object) の区別は最頻出の罠。"
+ },
+ {
+  "cat": "3-5 演算子",
+  "tag": "3-5",
+  "text": "次のコードを実行した結果はどれか。（3章・インクリメント）",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        int i = 5;\n        System.out.println(i++ + ++i);\n    }\n}",
+  "choices": [
+   "「10」と表示される",
+   "「11」と表示される",
+   "「12」と表示される",
+   "「13」と表示される"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: 「12」と表示される\n\ni++ は 5 として評価され i は 6 に。続く ++i は 7 になってから評価される。5 + 7 = 12。\n\n・機能: 後置・前置インクリメント。i++ は「使ってから増やす」、++i は「増やしてから使う」。\n・引っかけ: 左から順に評価されることと、後置は評価時点の値が古いままであることの合わせ技。"
+ },
+ {
+  "cat": "3-4 switch式",
+  "tag": "3-4",
+  "text": "次のコードを実行した結果はどれか。（3章・switch 式）",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        int n = 2;\n        String s = switch (n) {\n            case 1 -> \"one\";\n            case 2, 3 -> \"two or three\";\n            default -> \"other\";\n        };\n        System.out.println(s);\n    }\n}",
+  "choices": [
+   "「one」と表示される",
+   "「two or three」と表示される",
+   "「two or three」「other」の順に表示される（fall-through する）",
+   "コンパイルエラーになる"
+  ],
+  "answers": [
+   1
+  ],
+  "expl": "正解: 「two or three」と表示される\n\nn = 2 は `case 2, 3` に一致し、\"two or three\" が式の値として返る。\n\n・機能: switch 式（Java 14から正式導入）。-> を使うと fall-through せず、case に複数ラベルを並べられる。\n・引っかけ: 従来の switch 文と違い、break を書かなくても次に落ちない。式として使う場合は全ケースの網羅（default）が必要な点もセットで覚える。"
+ },
+ {
+  "cat": "4-1 クラスの定義と初期化の順序",
+  "tag": "4-1",
+  "text": "次のコードを実行した結果はどれか。（4章・初期化の順序）",
+  "code": "class A {\n    static { System.out.println(\"A-static\"); }\n    { System.out.println(\"A-init\"); }\n    A() { System.out.println(\"A-ctor\"); }\n}\n\nclass B extends A {\n    static { System.out.println(\"B-static\"); }\n    { System.out.println(\"B-init\"); }\n    B() { System.out.println(\"B-ctor\"); }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+  "choices": [
+   "「A-static」「B-static」「A-init」「A-ctor」「B-init」「B-ctor」の順",
+   "「A-static」「B-static」「B-init」「B-ctor」「A-init」「A-ctor」の順",
+   "「A-init」「A-ctor」「B-init」「B-ctor」「A-static」「B-static」の順",
+   "「B-static」「A-static」「A-init」「A-ctor」「B-init」「B-ctor」の順"
+  ],
+  "answers": [
+   0
+  ],
+  "expl": "正解: 「A-static」「B-static」「A-init」「A-ctor」「B-init」「B-ctor」の順\n\nstatic は親 A → 子 B の順に1回だけ。インスタンス生成時は親側の初期化ブロック→コンストラクタ本体が先に終わってから、子側が動く。\n\n・機能: 初期化の順序。static 初期化（クラス読み込み時）→ 親のインスタンス初期化・コンストラクタ → 子のインスタンス初期化・コンストラクタ。\n・引っかけ: 「子の static が先」「コンストラクタ本体より初期化ブロックが後」は誤り。各クラス内では フィールド初期化・初期化ブロック → コンストラクタ本体 の順。"
+ },
+ {
+  "cat": "5-4 キャストとポリモーフィズム",
+  "tag": "5-4",
+  "text": "次のコードを実行した結果はどれか。（5章・ポリモーフィズム）",
+  "code": "class A {\n    int x = 1;\n    void m() { System.out.println(\"A\"); }\n}\n\nclass B extends A {\n    int x = 2;\n    @Override\n    void m() { System.out.println(\"B\"); }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        A a = new B();\n        a.m();\n        System.out.println(a.x);\n    }\n}",
+  "choices": [
+   "「B」「2」の順に表示される",
+   "「A」「1」の順に表示される",
+   "「B」「1」の順に表示される",
+   "「A」「2」の順に表示される"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: 「B」「1」の順に表示される\n\na の実体は B なので m() は B のもの（\"B\"）。一方 a.x は参照型 A のフィールドを見るので 1。\n\n・機能: 動的束縛とフィールド参照の対比。メソッド呼び出しは実体のクラスで決まり、フィールド参照は参照変数の型で決まる。\n・引っかけ: 「どちらも実体で決まる」と思いがち。メソッド＝実体、フィールド＝参照型、という対比が最頻出。"
+ },
+ {
+  "cat": "5-7 デフォルトメソッドとprivateメソッド",
+  "tag": "5-7",
+  "text": "次のコードをコンパイルした結果はどれか。（5章・default メソッドの衝突）",
+  "code": "interface I1 {\n    default void m() { System.out.println(\"I1\"); }\n}\n\ninterface I2 {\n    default void m() { System.out.println(\"I2\"); }\n}\n\nclass C implements I1, I2 {\n}",
+  "choices": [
+   "正常にコンパイルでき、C の m() は I1 のものが使われる",
+   "正常にコンパイルでき、C の m() は I2 のものが使われる",
+   "コンパイルエラーになる",
+   "コンパイルはできるが、C をインスタンス化すると実行時エラーになる"
+  ],
+  "answers": [
+   2
+  ],
+  "expl": "正解: コンパイルエラーになる\n\nどちらの m() を使うか決められないため、実装クラス側でオーバーライドして解決しない限りコンパイルエラーになる。\n\n・機能: インタフェースの default メソッドの衝突。無関係な2つのインタフェースから同じシグネチャの default を継承すると衝突する。\n・引っかけ: 「先に書いた implements の方が優先」は誤り。解決するには C で m() を実装し、必要なら I1.super.m() の形で片方を呼ぶ。"
+ },
+ {
+  "cat": "4-7 レコードクラス",
+  "tag": "4-7",
+  "text": "次のコードを実行した結果はどれか。（4章・レコード）",
+  "code": "record Point(int x, int y) {\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Point p = new Point(1, 2);\n        System.out.println(p.x() + \" \" + p);\n    }\n}",
+  "choices": [
+   "「1 Point[x=1, y=2]」と表示される",
+   "「1 Point@（ハッシュ値）」のような参照の表示になる",
+   "コンパイルエラーになる（アクセサは getX() でなければならない）",
+   "実行時に例外が発生する"
+  ],
+  "answers": [
+   0
+  ],
+  "expl": "正解: 「1 Point[x=1, y=2]」と表示される\n\nアクセサはフィールド名そのままの x()（getX() ではない）。toString は Point[x=1, y=2] の形で自動生成される。\n\n・機能: レコード。コンポーネントがそのまま private final フィールドになり、アクセサ・equals・hashCode・toString が自動生成される。\n・引っかけ: レコードは暗黙に final で他のクラスを継承できず、追加のインスタンスフィールドも宣言できない。「ただのクラスと同じ感覚」で読むと外す。"
+ }
+];
+
 const ALL_QUESTIONS = [...QUESTIONS, ...QUESTIONS2, ...QUESTIONS3];
 
 /* ---------- 問題ID・引っかけ抽出・ per-question記録（間違えた問題からノートを自動生成する用） ---------- */
-[["S1", QUESTIONS], ["S2", QUESTIONS2], ["S3", QUESTIONS3], ["P", QUESTIONS_PACE]].forEach(([pfx, arr]) => arr.forEach((q, i) => { q.qid = pfx + "-" + (i + 1); }));
+[["S1", QUESTIONS], ["S2", QUESTIONS2], ["S3", QUESTIONS3], ["P", QUESTIONS_PACE], ["X1", QUESTIONS_EXTRA1]].forEach(([pfx, arr]) => arr.forEach((q, i) => { q.qid = pfx + "-" + (i + 1); }));
 const QBYID = {};
-ALL_QUESTIONS.concat(QUESTIONS_PACE).forEach(q => { QBYID[q.qid] = q; });
+ALL_QUESTIONS.concat(QUESTIONS_PACE, QUESTIONS_EXTRA1).forEach(q => { QBYID[q.qid] = q; });
 function trapLine(q) {
   const lines = (q.expl || "").split("\n").map(x => x.trim()).filter(Boolean);
   const traps = lines.filter(x => x.includes("引っかけ"));
@@ -3099,7 +3588,7 @@ let timerId = null;
 
 function activeQuestions() {
   if (cfg.mode==="pace") return QUESTIONS_PACE;
-  return cfg.qset==="1" ? QUESTIONS : cfg.qset==="2" ? QUESTIONS2 : cfg.qset==="3" ? QUESTIONS3 : ALL_QUESTIONS;
+  return cfg.qset==="1" ? QUESTIONS : cfg.qset==="2" ? QUESTIONS2 : cfg.qset==="3" ? QUESTIONS3 : cfg.qset==="ex1" ? QUESTIONS_EXTRA1 : ALL_QUESTIONS;
 }
 function setQSet(v,el){ cfg.qset=v; segOn(el); renderChips(); }
 
@@ -3264,7 +3753,7 @@ function renderHistory() {
   const el = document.getElementById("history-list");
   if (hist.length===0) { el.innerHTML = '<div style="font-size:12px;color:#B0A58F">まだ記録がありません</div>'; return; }
   el.innerHTML = hist.slice(-6).reverse().map(h=>
-    `<div class="hist-row"><span>${esc(h.date)}　${h.mode==='drill'?'ドリル':'模試'} ${h.total}問${h.qset?`（${h.qset==='all'?'全セット':'第'+h.qset+'セット'}）`:''}</span><span style="color:${h.pct>=65?'#0A8A68':'#D81B4C'};font-weight:700">${h.pct}%</span></div>`
+    `<div class="hist-row"><span>${esc(h.date)}　${h.mode==='drill'?'ドリル':'模試'} ${h.total}問${h.qset?`（${h.qset==='all'?'全セット':h.qset==='ex1'?'追加練習1':'第'+h.qset+'セット'}）`:''}</span><span style="color:${h.pct>=65?'#0A8A68':'#D81B4C'};font-weight:700">${h.pct}%</span></div>`
   ).join("");
   // 弱点分野（合格ライン未満のみ表示）
   const catAgg = {};
